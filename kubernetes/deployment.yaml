@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: hello-world
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: hello-world
+
+  template:
+    metadata:
+      labels:
+        app: hello-world
+
+    spec:
+      containers:
+        - name: hello-web
+          image: k8s-hello-world:v2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
