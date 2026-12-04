@@ -4,7 +4,6 @@ pipeline {
     environment {
         IMAGE_NAME = 'k8s-hello-world'
         KUBECONFIG = '/var/lib/jenkins/.kube/config'
-        NODE_IMAGE_TAR = '/tmp/k8s-hello-world-image.tar'
     }
 
     stages {
@@ -20,15 +19,13 @@ pipeline {
         stage('Load Image into Minikube') {
             steps {
                 sh '''
-                    docker save -o image.tar ${IMAGE_NAME}:${BUILD_NUMBER}
+                    docker save ${IMAGE_NAME}:${BUILD_NUMBER} | \
+                    docker exec -i minikube sh -c \
+                    'cat > /tmp/k8s-hello-world-image.tar && \
+                    ctr -n k8s.io images import /tmp/k8s-hello-world-image.tar && \
+                    rm -f /tmp/k8s-hello-world-image.tar'
 
-                    docker cp image.tar minikube:${NODE_IMAGE_TAR}
-
-                    docker exec minikube ctr -n k8s.io images import ${NODE_IMAGE_TAR}
-
-                    docker exec minikube rm -f ${NODE_IMAGE_TAR}
-
-                    rm -f image.tar
+                    docker exec minikube crictl images | grep ${IMAGE_NAME}
                 '''
             }
         }
